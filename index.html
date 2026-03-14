@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập - HTML và Cấu Trúc Trang Web</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brandBlue: '#1e3a8a', // Xanh đậm
+                        brandBlueLight: '#3b82f6', // Xanh nhạt
+                        brandYellow: '#fbbf24', // Vàng
+                        brandYellowDark: '#d97706',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #f0fdf4; /* Nền xanh mint rất nhạt */ }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        /* Custom Radio Button for MCQ */
+        .custom-radio input[type="radio"] { display: none; }
+        .custom-radio label {
+            display: flex; align-items: center; padding: 12px 16px; border: 2px solid #e5e7eb;
+            border-radius: 8px; cursor: pointer; transition: all 0.2s ease; background: white;
+        }
+        .custom-radio input[type="radio"]:checked + label {
+            border-color: #3b82f6; background-color: #eff6ff;
+        }
+        .custom-radio input[type="radio"]:checked + label .radio-circle {
+            border-color: #3b82f6; background-color: #3b82f6;
+        }
+        .radio-circle {
+            width: 20px; height: 20px; border: 2px solid #cbd5e1; border-radius: 50%;
+            margin-right: 12px; display: inline-flex; justify-content: center; align-items: center;
+        }
+        .custom-radio input[type="radio"]:checked + label .radio-circle::after {
+            content: ''; width: 8px; height: 8px; background: white; border-radius: 50%;
+        }
+
+        /* Circular Progress */
+        .circular-chart { display: block; margin: 0 auto; max-width: 150px; max-height: 150px; }
+        .circle-bg { fill: none; stroke: #eee; stroke-width: 3.8; }
+        .circle { 
+            fill: none; stroke-width: 3.8; stroke-linecap: round; 
+            animation: progress 1s ease-out forwards;
+        }
+        @keyframes progress { 0% { stroke-dasharray: 0 100; } }
+        .percentage { fill: #1e3a8a; font-family: sans-serif; font-size: 0.5em; text-anchor: middle; font-weight: bold; }
+
+        /* Review Styles */
+        .correct-answer-box { border-color: #22c55e !important; background-color: #f0fdf4 !important; }
+        .wrong-answer-box { border-color: #ef4444 !important; background-color: #fef2f2 !important; }
+        
+        .sticky-header { position: sticky; top: 0; z-index: 50; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col">
+
+    <!-- APP CONTAINER -->
+    <div id="app" class="flex-grow flex flex-col w-full max-w-5xl mx-auto md:p-4">
+
+        <!-- ==================== 1. START SCREEN ==================== -->
+        <div id="start-screen" class="flex-grow flex items-center justify-center p-4">
+            <div class="glass-panel rounded-2xl shadow-2xl p-8 max-w-lg w-full text-center border-t-8 border-brandYellow">
+                <div class="mb-6 flex justify-center">
+                    <div class="w-20 h-20 bg-brandBlue text-white rounded-full flex items-center justify-center text-4xl shadow-lg">
+                        <i class="fa-solid fa-laptop-code"></i>
+                    </div>
+                </div>
+                <h2 class="text-sm font-bold text-gray-500 uppercase tracking-wider mb-2">Chủ đề 4 – Giải quyết vấn đề với sự trợ giúp của máy tính</h2>
+                <h1 class="text-3xl font-extrabold text-brandBlue mb-4 leading-tight">BÀI 7: HTML VÀ CẤU TRÚC TRANG WEB</h1>
+                
+                <div class="bg-blue-50 rounded-lg p-4 mb-8 text-left border border-blue-100">
+                    <p class="text-sm text-gray-600 mb-1"><i class="fa-solid fa-book mr-2"></i>Môn: <strong>Tin học 12</strong></p>
+                    <p class="text-sm text-gray-600 mb-1"><i class="fa-solid fa-chalkboard-user mr-2"></i>GV: <strong>Đặng Thị Mỹ Hiền</strong></p>
+                    <p class="text-sm text-gray-600"><i class="fa-solid fa-school mr-2"></i><strong>Trường PTDTNT THPT Quảng Nam</strong></p>
+                </div>
+
+                <div class="space-y-4 text-left">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Họ và tên học sinh <span class="text-red-500">*</span></label>
+                        <input type="text" id="student-name" placeholder="Nhập họ và tên..." class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-brandBlue focus:border-brandBlue outline-none transition">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Lớp <span class="text-red-500">*</span></label>
+                        <input type="text" id="student-class" placeholder="VD: 12A1" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-brandBlue focus:border-brandBlue outline-none transition">
+                    </div>
+                </div>
+
+                <button onclick="app.startQuiz()" class="mt-8 w-full bg-brandYellow hover:bg-brandYellowDark text-white font-bold py-4 px-6 rounded-lg shadow-lg transform hover:-translate-y-1 transition text-lg flex items-center justify-center">
+                    <span>BẮT ĐẦU LÀM BÀI</span>
+                    <i class="fa-solid fa-play ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== 2. QUIZ SCREEN ==================== -->
+        <div id="quiz-screen" class="hidden flex-col h-full bg-white md:rounded-xl shadow-lg overflow-hidden">
+            <!-- Header -->
+            <div class="sticky-header bg-brandBlue text-white p-4 flex flex-col md:flex-row justify-between items-center gap-4">
+                <div class="text-center md:text-left">
+                    <h2 class="text-xl font-bold text-brandYellow">PHIẾU HỌC TẬP: HTML</h2>
+                    <p class="text-xs text-blue-200">GV: Đặng Thị Mỹ Hiền – PTDTNT THPT Quảng Nam</p>
+                </div>
+                <div class="flex gap-4 items-center bg-blue-800 rounded-lg p-2 px-4 text-sm w-full md:w-auto justify-between md:justify-start">
+                    <div>
+                        <p class="font-semibold" id="display-name">Nguyễn Văn A</p>
+                        <p class="text-xs text-blue-200" id="display-class">Lớp: 12A1</p>
+                    </div>
+                    <div class="h-8 w-px bg-blue-600 mx-2 hidden md:block"></div>
+                    <div class="text-right flex items-center gap-2 text-brandYellow font-mono text-lg">
+                        <i class="fa-regular fa-clock"></i>
+                        <span id="timer">00:00</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content -->
+            <div class="p-4 md:p-8 overflow-y-auto" style="height: calc(100vh - 100px);">
+                <div class="bg-yellow-50 border-l-4 border-brandYellow p-4 mb-8 rounded-r-lg">
+                    <p class="text-sm text-yellow-800">
+                        <i class="fa-solid fa-circle-info mr-2"></i>
+                        <strong>Hướng dẫn:</strong> Đọc kỹ từng câu hỏi. Chọn đáp án cho phần trắc nghiệm nhiều lựa chọn và xác định ĐÚNG/SAI cho phần nhận định. Nhấn <strong>CHẤM ĐIỂM</strong> khi hoàn thành.
+                    </p>
+                </div>
+
+                <!-- Section I: MCQ -->
+                <div class="mb-10">
+                    <h3 class="text-2xl font-bold text-brandBlue mb-2 border-b-2 border-gray-200 pb-2">PHẦN I. CÂU TRẮC NGHIỆM NHIỀU PHƯƠNG ÁN LỰA CHỌN</h3>
+                    <p class="text-gray-600 mb-6 font-medium italic">Thí sinh trả lời từ câu 1 đến câu 10. Mỗi câu hỏi thí sinh chỉ chọn một phương án (Mỗi câu 0,5 điểm).</p>
+                    <div id="mcq-container" class="space-y-8"></div>
+                </div>
+
+                <!-- Section II: True/False -->
+                <div class="mb-10">
+                    <h3 class="text-2xl font-bold text-brandBlue mb-2 border-b-2 border-gray-200 pb-2">PHẦN II. CÂU TRẮC NGHIỆM ĐÚNG SAI</h3>
+                    <p class="text-gray-600 mb-6 font-medium italic">Thí sinh trả lời từ câu 1 đến câu 5. Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn đúng hoặc sai (Mỗi ý đúng 0,25đ. Tối đa 1đ/câu).</p>
+                    <div id="tf-container" class="space-y-10"></div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="text-center pb-8 mt-8 border-t pt-8">
+                    <button onclick="app.confirmSubmit()" class="bg-brandBlue hover:bg-blue-800 text-white font-bold py-4 px-12 rounded-full shadow-xl transform hover:-translate-y-1 transition text-xl">
+                        <i class="fa-solid fa-check-double mr-2"></i> NỘP BÀI VÀ CHẤM ĐIỂM
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 3. RESULT SCREEN ==================== -->
+        <div id="result-screen" class="hidden flex-grow flex items-center justify-center p-4">
+            <div class="glass-panel rounded-2xl shadow-2xl p-8 max-w-3xl w-full text-center border-t-8 border-green-500">
+                <h1 class="text-4xl font-extrabold text-gray-800 mb-2">KẾT QUẢ HỌC TẬP</h1>
+                <p class="text-gray-600 mb-6">Học sinh: <strong id="res-name" class="text-brandBlue"></strong> | Lớp: <strong id="res-class" class="text-brandBlue"></strong> | Thời gian: <strong id="res-time"></strong></p>
+
+                <!-- Score Circle -->
+                <div class="flex justify-center mb-6">
+                    <svg viewBox="0 0 36 36" class="circular-chart text-green-500">
+                        <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="circle" id="score-circle" stroke="currentColor" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <text x="18" y="20.35" class="percentage" id="score-text">0.0</text>
+                    </svg>
+                </div>
+                <p class="text-lg font-bold text-gray-700 mb-4">Tổng điểm / 10</p>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <p class="text-xs text-gray-500 uppercase font-bold">Điểm Phần I</p>
+                        <p class="text-xl font-bold text-blue-700" id="res-mcq-score">0 / 5.0</p>
+                    </div>
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <p class="text-xs text-gray-500 uppercase font-bold">Điểm Phần II</p>
+                        <p class="text-xl font-bold text-blue-700" id="res-tf-score">0 / 5.0</p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <p class="text-xs text-gray-500 uppercase font-bold">Số câu đúng 100%</p>
+                        <p class="text-xl font-bold text-green-700"><span id="res-perfect-questions">0</span> <i class="fa-solid fa-check text-sm"></i></p>
+                    </div>
+                    <div class="bg-yellow-50 p-4 rounded-lg">
+                        <p class="text-xs text-gray-500 uppercase font-bold">Mức độ đạt</p>
+                        <p class="text-xl font-bold text-yellow-700" id="res-rating">Khá</p>
+                    </div>
+                </div>
+
+                <!-- Cognitive Levels Progress -->
+                <div class="bg-white border rounded-xl p-6 mb-8 text-left shadow-sm">
+                    <h3 class="font-bold text-gray-800 mb-4"><i class="fa-solid fa-chart-pie mr-2 text-brandBlue"></i>Phân tích theo mức độ nhận thức</h3>
+                    
+                    <div class="mb-3">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="font-medium">Nhận biết</span>
+                            <span id="prog-nb-text" class="text-gray-600">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div id="prog-nb-bar" class="bg-green-500 h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="font-medium">Thông hiểu</span>
+                            <span id="prog-th-text" class="text-gray-600">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div id="prog-th-bar" class="bg-blue-500 h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-sm mb-1">
+                            <span class="font-medium">Vận dụng</span>
+                            <span id="prog-vd-text" class="text-gray-600">0%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div id="prog-vd-bar" class="bg-brandYellow h-2.5 rounded-full" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Feedback -->
+                <div class="bg-indigo-50 border-l-4 border-indigo-500 p-6 mb-8 text-left rounded-r-xl">
+                    <h3 class="font-bold text-indigo-800 mb-2"><i class="fa-solid fa-robot mr-2"></i>Nhận xét tự động:</h3>
+                    <div id="auto-feedback" class="text-gray-700 space-y-2 text-sm">
+                        <!-- Filled by JS -->
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row gap-4 justify-center">
+                    <button onclick="app.showReview()" class="bg-brandBlue hover:bg-blue-800 text-white font-bold py-3 px-8 rounded-lg shadow transition">
+                        <i class="fa-solid fa-magnifying-glass mr-2"></i> XEM LẠI BÀI LÀM
+                    </button>
+                    <button onclick="app.showDashboard()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-3 px-8 rounded-lg shadow transition">
+                        <i class="fa-solid fa-chart-column mr-2"></i> THỐNG KÊ LỚP
+                    </button>
+                </div>
+                <p class="text-xs text-gray-400 mt-4"><i class="fa-solid fa-cloud-arrow-up mr-1"></i> Kết quả đã được tự động lưu vào hệ thống của Giáo viên.</p>
+            </div>
+        </div>
+
+        <!-- ==================== 4. DASHBOARD (TEACHER) SCREEN ==================== -->
+        <div id="dashboard-screen" class="hidden flex-grow flex-col p-4">
+             <div class="bg-white rounded-xl shadow-lg p-6 w-full h-full border-t-8 border-brandBlue">
+                <div class="flex justify-between items-center mb-6 border-b pb-4">
+                    <h2 class="text-2xl font-bold text-gray-800"><i class="fa-solid fa-chart-line mr-2 text-brandBlue"></i>Bảng thống kê lớp học</h2>
+                    <button onclick="app.showScreen('result-screen')" class="text-gray-500 hover:text-gray-800"><i class="fa-solid fa-times text-xl"></i></button>
+                </div>
+                
+                <div class="bg-yellow-50 border border-yellow-200 p-4 rounded-lg mb-6">
+                    <h3 class="font-bold text-yellow-800"><i class="fa-solid fa-database mr-2"></i>Dữ liệu hiện tại là phiên bản Demo cục bộ</h3>
+                    <p class="text-sm text-yellow-700 mt-1">Để đồng bộ dữ liệu thực của toàn bộ học sinh, hệ thống cần được kết nối với Google Sheets thông qua Google Apps Script (Xem hướng dẫn phía dưới mã nguồn).</p>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-100 text-gray-600 text-sm">
+                                <th class="p-3 border-b">Họ và tên</th>
+                                <th class="p-3 border-b">Lớp</th>
+                                <th class="p-3 border-b">Điểm tổng</th>
+                                <th class="p-3 border-b">Thời gian nộp</th>
+                                <th class="p-3 border-b">Hành động</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dashboard-table-body">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+             </div>
+        </div>
+
+        <!-- ==================== 5. CUSTOM MODAL ==================== -->
+        <div id="custom-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-[100] flex items-center justify-center p-4 backdrop-blur-sm transition-opacity">
+            <div class="bg-white rounded-xl shadow-2xl p-6 max-w-sm w-full text-center border-t-4 border-brandBlue">
+                <div class="text-4xl mb-4 text-brandYellow"><i class="fa-solid fa-circle-exclamation"></i></div>
+                <h3 id="modal-title" class="text-xl font-bold text-gray-800 mb-2">Thông báo</h3>
+                <div id="modal-message" class="text-gray-600 mb-6 text-sm">Nội dung thông báo</div>
+                <div class="flex justify-center gap-3">
+                    <button id="modal-btn-cancel" class="hidden bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-lg transition">Hủy</button>
+                    <button id="modal-btn-ok" class="bg-brandBlue hover:bg-blue-800 text-white font-bold py-2 px-6 rounded-lg transition">Đồng ý</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Javascript Logic -->
+    <script>
+        // ==========================================
+        // DỮ LIỆU CÂU HỎI (QUESTION DATA)
+        // ==========================================
+        
+        // Cấp độ: NB (Nhận biết), TH (Thông hiểu), VD (Vận dụng)
+        const mcqData = [
+            {
+                id: 1,
+                text: "Trong bài học, HTML là viết tắt của cụm từ tiếng Anh nào?",
+                options: {
+                    A: "Hyperlinks and Text Markup Language",
+                    B: "Hypertext Markup Language",
+                    C: "Home Tool Markup Language",
+                    D: "Hypertext Machine Language"
+                },
+                correct: "B",
+                level: "NB",
+                explanation: "Theo định nghĩa, HTML là viết tắt của Hypertext Markup Language, nghĩa là ngôn ngữ đánh dấu siêu văn bản."
+            },
+            {
+                id: 2,
+                text: "Trang web được tạo từ các tệp văn bản có phần mở rộng là gì?",
+                options: {
+                    A: ".doc hoặc .docx",
+                    B: ".web hoặc .www",
+                    C: ".html hoặc .htm",
+                    D: ".txt hoặc .pdf"
+                },
+                correct: "C",
+                level: "NB",
+                explanation: "Trang web được tạo từ các tệp văn bản có phần mở rộng là .html hoặc .htm."
+            },
+            {
+                id: 3,
+                text: "Thẻ HTML nào sau đây dùng để xác định tiêu đề lớn nhất cho trang web?",
+                options: { A: "&lt;head&gt;", B: "&lt;h6&gt;", C: "&lt;title&gt;", D: "&lt;h1&gt;" },
+                correct: "D",
+                level: "NB",
+                explanation: "Thẻ &lt;h1&gt; dùng cho tiêu đề mức 1 (tiêu đề lớn nhất). Thẻ &lt;title&gt; hiển thị trên tab trình duyệt, không nằm trong thân trang web."
+            },
+            {
+                id: 4,
+                text: "Trong một tệp HTML, phần tử gốc bao trùm toàn bộ các phần tử khác là phần tử nào?",
+                options: { A: "&lt;body&gt;", B: "&lt;html&gt;", C: "&lt;!DOCTYPE html&gt;", D: "&lt;head&gt;" },
+                correct: "B",
+                level: "NB",
+                explanation: "Phần tử gốc của cấu trúc cây HTML là &lt;html&gt;."
+            },
+            {
+                id: 5,
+                text: "Khẳng định nào sau đây là ĐÚNG khi phân biệt phần mềm soạn thảo HTML và trình duyệt web?",
+                options: {
+                    A: "Cả hai đều dùng để viết mã lệnh HTML.",
+                    B: "Phần mềm soạn thảo dùng để biên dịch HTML thành tệp .exe, trình duyệt dùng để chạy.",
+                    C: "Phần mềm soạn thảo dùng để viết và chỉnh sửa mã HTML, trình duyệt web dùng để đọc và hiển thị nội dung thành trang web.",
+                    D: "Notepad là trình duyệt web, còn Chrome là phần mềm soạn thảo HTML."
+                },
+                correct: "C",
+                level: "TH",
+                explanation: "Phần mềm soạn thảo (Notepad, Sublime Text) dùng để viết mã. Trình duyệt (Chrome, Edge) nhận biết các thẻ đánh dấu để hiển thị nội dung."
+            },
+            {
+                id: 6,
+                text: "Đoạn mã `&lt;meta charset=\"utf-8\"&gt;` nằm trong phần &lt;head&gt; có vai trò gì?",
+                options: {
+                    A: "Khai báo kích thước chữ mặc định cho toàn trang.",
+                    B: "Khai báo bảng mã UTF-8 để trình duyệt hiển thị đúng tiếng Việt.",
+                    C: "Khai báo định dạng màu nền của trang web.",
+                    D: "Tạo liên kết đến một trang web khác."
+                },
+                correct: "B",
+                level: "TH",
+                explanation: "Thẻ meta charset=\"utf-8\" dùng để khai báo bảng mã ký tự, giúp hiển thị đúng các ngôn ngữ có dấu như tiếng Việt."
+            },
+            {
+                id: 7,
+                text: "Mối quan hệ giữa thẻ &lt;div&gt; và thẻ &lt;p&gt; trong đoạn mã `&lt;div&gt;&lt;p&gt;Xin chào&lt;/p&gt;&lt;/div&gt;` là gì?",
+                options: {
+                    A: "Thẻ &lt;div&gt; là phần tử con của thẻ &lt;p&gt;.",
+                    B: "Hai thẻ này là phần tử anh em ngang hàng.",
+                    C: "Thẻ &lt;p&gt; là phần tử con của thẻ &lt;div&gt;.",
+                    D: "Hai thẻ này không có mối quan hệ cấu trúc nào."
+                },
+                correct: "C",
+                level: "TH",
+                explanation: "Thẻ &lt;p&gt; nằm bên trong thẻ &lt;div&gt;, do đó &lt;p&gt; là phần tử con, còn &lt;div&gt; là phần tử cha theo quan hệ cây phân cấp."
+            },
+            {
+                id: 8,
+                text: "Cho đoạn mã HTML sau: `&lt;p&gt;Năm nay em học lớp &lt;em&gt;12&lt;/em&gt;&lt;/p&gt;`. Kết quả hiển thị trên trình duyệt sẽ như thế nào?",
+                options: {
+                    A: "Chữ '12' sẽ bị ẩn đi.",
+                    B: "Toàn bộ câu được in nghiêng.",
+                    C: "Chữ '12' được nhấn mạnh (thường là in nghiêng).",
+                    D: "Trình duyệt báo lỗi vì không được lồng thẻ &lt;em&gt; trong thẻ &lt;p&gt;."
+                },
+                correct: "C",
+                level: "VD",
+                explanation: "Thẻ &lt;em&gt; dùng để nhấn mạnh văn bản (hiển thị in nghiêng). Vì HTML cho phép lồng thẻ, chữ '12' sẽ được in nghiêng nằm trong đoạn văn."
+            },
+            {
+                id: 9,
+                text: "Một học sinh viết dòng mã sau: `&lt;h1 style=\"color:red\"&gt;Tin học 12&lt;h1&gt;`. Lỗi sai trong dòng mã này là gì?",
+                options: {
+                    A: "Sai thuộc tính màu sắc, phải dùng font-color.",
+                    B: "Thiếu dấu gạch chéo (/) ở thẻ đóng, phải là &lt;/h1&gt;.",
+                    C: "Không được phép dùng thuộc tính style trong thẻ &lt;h1&gt;.",
+                    D: "Thẻ &lt;h1&gt; là thẻ đơn nên không cần thẻ đóng."
+                },
+                correct: "B",
+                level: "VD",
+                explanation: "Phần tử HTML thường gồm thẻ mở, nội dung và thẻ đóng. Thẻ đóng phải có dấu '/', tức là &lt;/h1&gt;."
+            },
+            {
+                id: 10,
+                text: "Để tạo nhanh một tệp văn bản lưu với đuôi .html và kiểm tra kết quả ngay trên máy tính trường học mà không cần cài đặt thêm phần mềm phức tạp, em nên dùng kết hợp 2 phần mềm nào có sẵn trên Windows?",
+                options: {
+                    A: "Microsoft Word và Notepad",
+                    B: "Notepad và Microsoft Edge (hoặc Chrome)",
+                    C: "Paint và Cốc Cốc",
+                    D: "Sublime Text và Firefox"
+                },
+                correct: "B",
+                level: "VD",
+                explanation: "Notepad là phần mềm soạn thảo văn bản có sẵn trên Windows dùng để viết mã HTML. Microsoft Edge (hoặc Chrome) là trình duyệt dùng để xem kết quả."
+            }
+        ];
+
+        const tfData = [
+            {
+                id: 1,
+                title: "Phát biểu về HTML và Trang web",
+                statements: [
+                    { id: "a", text: "Trang web là các tệp văn bản có phần mở rộng .html hoặc .htm.", correct: true, level: "NB", explanation: "Đúng theo định nghĩa SGK." },
+                    { id: "b", text: "HTML là ngôn ngữ lập trình dùng để viết các phần mềm quản lý.", correct: false, level: "NB", explanation: "Sai. HTML là ngôn ngữ đánh dấu siêu văn bản, không phải ngôn ngữ lập trình phần mềm." },
+                    { id: "c", text: "Trình duyệt web có chức năng đọc tệp HTML và dịch các thẻ để hiển thị thành trang web.", correct: true, level: "TH", explanation: "Đúng. Trình duyệt nhận biết thẻ để hiển thị cấu trúc và định dạng." },
+                    { id: "d", text: "Có thể dùng phần mềm Microsoft Word để lưu tệp mặc định dạng .docx rồi đổi tên thành .html để tạo trang web chuẩn.", correct: false, level: "VD", explanation: "Sai. Word sinh ra mã định dạng riêng (XML ẩn). Cần dùng text editor thuần như Notepad." }
+                ]
+            },
+            {
+                id: 2,
+                title: "Phát biểu về Thẻ và Phần tử HTML",
+                statements: [
+                    { id: "a", text: "Thẻ HTML thường luôn có dạng thẻ mở và thẻ đóng tương ứng.", correct: true, level: "NB", explanation: "Đúng. Đa số các thẻ đi theo cặp (ví dụ: &lt;p&gt;...&lt;/p&gt;)." },
+                    { id: "b", text: "HTML phân biệt chữ hoa và chữ thường đối với tên thẻ (ví dụ &lt;P&gt; khác &lt;p&gt;).", correct: false, level: "NB", explanation: "Sai. HTML không phân biệt chữ hoa thường, nhưng khuyến cáo nên viết chữ thường." },
+                    { id: "c", text: "Phần tử HTML bao gồm thẻ bắt đầu, nội dung ở giữa và thẻ kết thúc.", correct: true, level: "TH", explanation: "Đúng khái niệm phần tử HTML." },
+                    { id: "d", text: "Mã lệnh `&lt;br&gt;` là một phần tử HTML hoàn chỉnh dù không có thẻ đóng.", correct: true, level: "VD", explanation: "Đúng. &lt;br&gt; là một thẻ đơn (empty element) không cần thẻ đóng." }
+                ]
+            },
+            {
+                id: 3,
+                title: "Cho cấu trúc cơ bản của tệp HTML, xét các phát biểu sau:",
+                statements: [
+                    { id: "a", text: "Dòng đầu tiên của tệp HTML5 luôn là `&lt;!DOCTYPE html&gt;`.", correct: true, level: "NB", explanation: "Đúng. Đây là khai báo phiên bản HTML." },
+                    { id: "b", text: "Phần `&lt;head&gt;` chứa nội dung văn bản, hình ảnh sẽ hiển thị trực tiếp cho người dùng xem.", correct: false, level: "NB", explanation: "Sai. Nội dung hiển thị nằm trong phần &lt;body&gt;." },
+                    { id: "c", text: "Thẻ `&lt;title&gt;` luôn nằm bên trong phần `&lt;head&gt;`.", correct: true, level: "TH", explanation: "Đúng. Thẻ title khai báo tiêu đề trang trên tab, là thẻ con của head." },
+                    { id: "d", text: "Xóa thẻ `&lt;html&gt;` và `&lt;/html&gt;` ở đầu và cuối tệp thì trình duyệt hoàn toàn không thể hiển thị được chữ nào.", correct: false, level: "VD", explanation: "Sai. Trình duyệt web hiện đại rất thông minh, nó vẫn cố gắng sửa lỗi và hiển thị nội dung bên trong, tuy nhiên điều này vi phạm cấu trúc chuẩn." }
+                ]
+            },
+            {
+                id: 4,
+                title: "Phát biểu về quan hệ giữa các phần tử và các thẻ chức năng",
+                statements: [
+                    { id: "a", text: "Thẻ `&lt;h1&gt;` được dùng để tạo đoạn văn bản thông thường.", correct: false, level: "NB", explanation: "Sai. &lt;h1&gt; dùng cho tiêu đề, &lt;p&gt; dùng cho đoạn văn." },
+                    { id: "b", text: "Chú thích trong HTML được viết trong cặp dấu `&lt;!--` và `--&gt;`.", correct: true, level: "NB", explanation: "Đúng cú pháp chú thích của HTML." },
+                    { id: "c", text: "Trong cây phân cấp HTML, phần tử `&lt;head&gt;` và `&lt;body&gt;` là hai phần tử anh em ngang hàng.", correct: true, level: "TH", explanation: "Đúng. Cả hai đều là phần tử con trực tiếp của phần tử gốc &lt;html&gt;." },
+                    { id: "d", text: "Đoạn mã `&lt;p&gt;Lớp 12 &lt;div&gt;Quảng Nam&lt;/div&gt;&lt;/p&gt;` là một cách lồng thẻ hợp lệ và chuẩn xác theo cấu trúc khối.", correct: false, level: "VD", explanation: "Sai. Về mặt ngữ nghĩa HTML, thẻ dạng khối block (div) không được lồng bên trong thẻ đoạn văn p." }
+                ]
+            },
+            {
+                id: 5,
+                title: "Về công cụ thực hành và soạn thảo",
+                statements: [
+                    { id: "a", text: "Sublime Text và Notepad++ là các phần mềm chuyên dụng để soạn thảo HTML.", correct: true, level: "NB", explanation: "Đúng. Đây là các Text Editor phổ biến." },
+                    { id: "b", text: "Google Chrome là một phần mềm dùng để lập trình HTML.", correct: false, level: "NB", explanation: "Sai. Chrome là trình duyệt web để hiển thị, không phải phần mềm lập trình." },
+                    { id: "c", text: "Có thể sử dụng các trang web hỗ trợ soạn thảo trực tuyến để thực hành HTML mà không cần cài đặt phần mềm.", correct: true, level: "TH", explanation: "Đúng. Có nhiều công cụ online như JSFiddle, CodePen hoặc các trình editor nhúng." },
+                    { id: "d", text: "Thêm thuộc tính `style=\"color:red\"` vào thẻ `&lt;p&gt;` sẽ làm thay đổi cấu trúc cây của trang web.", correct: false, level: "VD", explanation: "Sai. Thuộc tính style chỉ thay đổi định dạng hiển thị (CSS inline), không làm thay đổi cấu trúc cây cha-con của DOM." }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // BIẾN TRẠNG THÁI (STATE VARIABLES)
+        // ==========================================
+        const app = {
+            student: { name: "", class: "" },
+            timer: { startTime: null, interval: null, elapsedSeconds: 0 },
+            answers: { mcq: {}, tf: {} },
+            isReviewed: false,
+            localData: [], // Giả lập database
+            
+            // Core DOM Elements
+            screens: ['start-screen', 'quiz-screen', 'result-screen', 'dashboard-screen'],
+            
+            // Custom Modal Functions
+            showModal: function(title, message, type = 'alert', onConfirm = null) {
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-message').innerHTML = message;
+                
+                const btnCancel = document.getElementById('modal-btn-cancel');
+                const btnOk = document.getElementById('modal-btn-ok');
+                
+                // Gỡ bỏ sự kiện click cũ bằng cách clone node
+                const newBtnOk = btnOk.cloneNode(true);
+                btnOk.parentNode.replaceChild(newBtnOk, btnOk);
+                const newBtnCancel = btnCancel.cloneNode(true);
+                btnCancel.parentNode.replaceChild(newBtnCancel, btnCancel);
+
+                if (type === 'confirm') {
+                    newBtnCancel.classList.remove('hidden');
+                    newBtnCancel.onclick = () => this.closeModal();
+                    newBtnOk.onclick = () => {
+                        this.closeModal();
+                        if(onConfirm) onConfirm();
+                    };
+                } else {
+                    newBtnCancel.classList.add('hidden');
+                    newBtnOk.onclick = () => this.closeModal();
+                }
+
+                document.getElementById('custom-modal').classList.remove('hidden');
+            },
+
+            closeModal: function() {
+                document.getElementById('custom-modal').classList.add('hidden');
+            },
+
+            // Initialization
+            init: function() {
+                this.renderMCQ();
+                this.renderTF();
+                // Check local storage for mock dashboard data
+                const savedData = localStorage.getItem('htmlQuizData');
+                if(savedData) this.localData = JSON.parse(savedData);
+            },
+
+            // Navigation
+            showScreen: function(screenId) {
+                this.screens.forEach(id => {
+                    document.getElementById(id).classList.add('hidden');
+                    document.getElementById(id).classList.remove('flex');
+                });
+                const el = document.getElementById(screenId);
+                el.classList.remove('hidden');
+                if(screenId === 'start-screen' || screenId === 'result-screen') {
+                    el.classList.add('flex');
+                } else {
+                    el.classList.add('flex'); // all are flex basically
+                }
+            },
+
+            // 1. BẮT ĐẦU LÀM BÀI
+            startQuiz: function() {
+                const nameInp = document.getElementById('student-name').value.trim();
+                const classInp = document.getElementById('student-class').value.trim();
+                
+                if (!nameInp || !classInp) {
+                    this.showModal("Thiếu thông tin", "Vui lòng nhập đầy đủ Họ tên và Lớp!", "alert");
+                    return;
+                }
+
+                this.student.name = nameInp;
+                this.student.class = classInp;
+                
+                // Update Quiz Header
+                document.getElementById('display-name').textContent = this.student.name;
+                document.getElementById('display-class').textContent = "Lớp: " + this.student.class;
+
+                this.showScreen('quiz-screen');
+                
+                // Start Timer
+                this.timer.startTime = Date.now();
+                this.timer.elapsedSeconds = 0;
+                this.timer.interval = setInterval(() => this.updateTimer(), 1000);
+            },
+
+            // Đếm thời gian
+            updateTimer: function() {
+                this.timer.elapsedSeconds = Math.floor((Date.now() - this.timer.startTime) / 1000);
+                const m = Math.floor(this.timer.elapsedSeconds / 60).toString().padStart(2, '0');
+                const s = (this.timer.elapsedSeconds % 60).toString().padStart(2, '0');
+                document.getElementById('timer').textContent = `${m}:${s}`;
+            },
+
+            // RENDER CÂU HỎI TỪ DATA
+            renderMCQ: function() {
+                const container = document.getElementById('mcq-container');
+                let html = '';
+                mcqData.forEach((q, index) => {
+                    html += `
+                    <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm question-block" id="mcq-block-${q.id}">
+                        <p class="font-bold text-lg mb-4 text-gray-800"><span class="text-brandBlue">Câu ${index + 1}:</span> ${q.text} <span class="text-xs font-normal bg-gray-100 px-2 py-1 rounded ml-2 text-gray-500">${q.level}</span></p>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    `;
+                    for (const [key, value] of Object.entries(q.options)) {
+                        html += `
+                            <div class="custom-radio">
+                                <input type="radio" name="mcq_${q.id}" id="mcq_${q.id}_${key}" value="${key}" onchange="app.saveMCQ(${q.id}, '${key}')">
+                                <label for="mcq_${q.id}_${key}">
+                                    <span class="radio-circle"></span>
+                                    <span class="font-medium mr-2">${key}.</span> <span>${value}</span>
+                                </label>
+                            </div>
+                        `;
+                    }
+                    html += `
+                        </div>
+                        <div id="mcq-exp-${q.id}" class="hidden mt-4 p-4 bg-blue-50 border-l-4 border-brandBlue rounded-r text-sm text-gray-700">
+                            <strong><i class="fa-solid fa-lightbulb text-yellow-500 mr-1"></i> Giải thích:</strong> <span class="exp-text">${q.explanation}</span>
+                        </div>
+                    </div>`;
+                });
+                container.innerHTML = html;
+            },
+
+            renderTF: function() {
+                const container = document.getElementById('tf-container');
+                let html = '';
+                tfData.forEach((q, index) => {
+                    html += `
+                    <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden question-block" id="tf-block-${q.id}">
+                        <div class="bg-gray-50 p-4 border-b">
+                            <p class="font-bold text-lg text-gray-800"><span class="text-brandBlue">Câu ${index + 1}:</span> ${q.title}</p>
+                        </div>
+                        <div class="p-0 overflow-x-auto">
+                            <table class="w-full text-left border-collapse min-w-[320px]">
+                                <thead>
+                                    <tr class="bg-gray-100 text-sm text-gray-600">
+                                        <th class="p-2 md:p-3 border-b w-6 md:w-8 text-center">Ý</th>
+                                        <th class="p-2 md:p-3 border-b">Phát biểu</th>
+                                        <th class="p-1 md:p-3 border-b w-12 md:w-24 text-center">Đúng</th>
+                                        <th class="p-1 md:p-3 border-b w-12 md:w-24 text-center">Sai</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                    `;
+                    q.statements.forEach((stmt) => {
+                        const rowName = `tf_${q.id}_${stmt.id}`;
+                        html += `
+                                    <tr class="hover:bg-gray-50 border-b last:border-0" id="tr-${rowName}">
+                                        <td class="p-2 md:p-3 text-center font-bold text-gray-500">${stmt.id})</td>
+                                        <td class="p-2 md:p-3 text-sm md:text-base">${stmt.text} <span class="text-[10px] md:text-xs font-normal bg-gray-100 px-1 rounded text-gray-400 ml-1 whitespace-nowrap">${stmt.level}</span></td>
+                                        <td class="p-1 md:p-3 text-center">
+                                            <input type="radio" name="${rowName}" value="true" class="w-5 h-5 text-blue-600 cursor-pointer" onchange="app.saveTF(${q.id}, '${stmt.id}', true)">
+                                        </td>
+                                        <td class="p-1 md:p-3 text-center">
+                                            <input type="radio" name="${rowName}" value="false" class="w-5 h-5 text-red-600 cursor-pointer" onchange="app.saveTF(${q.id}, '${stmt.id}', false)">
+                                        </td>
+                                    </tr>
+                                    <tr id="tf-exp-${rowName}" class="hidden bg-blue-50">
+                                        <td colspan="4" class="p-2 md:p-3 text-sm text-gray-700 border-b">
+                                             <strong><i class="fa-solid fa-lightbulb text-yellow-500 mr-1"></i> Giải thích (${stmt.id}):</strong> ${stmt.explanation}
+                                        </td>
+                                    </tr>
+                        `;
+                    });
+                    html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>`;
+                });
+                container.innerHTML = html;
+            },
+
+            // LƯU ĐÁP ÁN
+            saveMCQ: function(qId, val) { this.answers.mcq[qId] = val; },
+            saveTF: function(qId, sId, val) {
+                if(!this.answers.tf[qId]) this.answers.tf[qId] = {};
+                this.answers.tf[qId][sId] = val;
+            },
+
+            // 2. CHẤM ĐIỂM
+            confirmSubmit: function() {
+                // Check if all answered (Optional, but good UX. For now, simple confirm)
+                let answeredMCQ = Object.keys(this.answers.mcq).length;
+                let answeredTF = 0;
+                Object.values(this.answers.tf).forEach(q => answeredTF += Object.keys(q).length);
+                
+                let msg = "Bạn có chắc chắn muốn nộp bài?";
+                if(answeredMCQ < 10 || answeredTF < 20) {
+                    msg = `Bạn mới trả lời ${answeredMCQ}/10 câu trắc nghiệm và ${answeredTF}/20 ý đúng/sai. Bạn vẫn muốn nộp?`;
+                }
+
+                this.showModal("Xác nhận nộp bài", msg, "confirm", () => {
+                    this.calculateScore();
+                });
+            },
+
+            calculateScore: function() {
+                clearInterval(this.timer.interval);
+                
+                let mcqScore = 0;
+                let tfScore = 0;
+                let perfectQuestions = 0;
+                
+                let statNB = { total: 0, correct: 0 };
+                let statTH = { total: 0, correct: 0 };
+                let statVD = { total: 0, correct: 0 };
+
+                // Grade MCQ (Mỗi câu 0.5 điểm)
+                mcqData.forEach(q => {
+                    // Cập nhật ma trận
+                    if(q.level === "NB") statNB.total++;
+                    if(q.level === "TH") statTH.total++;
+                    if(q.level === "VD") statVD.total++;
+
+                    if (this.answers.mcq[q.id] === q.correct) {
+                        mcqScore += 0.5;
+                        perfectQuestions++;
+                        if(q.level === "NB") statNB.correct++;
+                        if(q.level === "TH") statTH.correct++;
+                        if(q.level === "VD") statVD.correct++;
+                    }
+                });
+
+                // Grade T/F (Mỗi ý 0.25 điểm)
+                tfData.forEach(q => {
+                    let isPerfectQ = true;
+                    q.statements.forEach(stmt => {
+                        // Cập nhật ma trận
+                        if(stmt.level === "NB") statNB.total++;
+                        if(stmt.level === "TH") statTH.total++;
+                        if(stmt.level === "VD") statVD.total++;
+
+                        const userAns = this.answers.tf[q.id] ? this.answers.tf[q.id][stmt.id] : null;
+                        if (userAns !== null && userAns === stmt.correct) {
+                            tfScore += 0.25;
+                            if(stmt.level === "NB") statNB.correct++;
+                            if(stmt.level === "TH") statTH.correct++;
+                            if(stmt.level === "VD") statVD.correct++;
+                        } else {
+                            isPerfectQ = false;
+                        }
+                    });
+                    if(isPerfectQ) perfectQuestions++;
+                });
+
+                const totalScore = mcqScore + tfScore;
+                
+                // Calculate percentages for Cognitive levels
+                const pNB = statNB.total > 0 ? Math.round((statNB.correct / statNB.total) * 100) : 0;
+                const pTH = statTH.total > 0 ? Math.round((statTH.correct / statTH.total) * 100) : 0;
+                const pVD = statVD.total > 0 ? Math.round((statVD.correct / statVD.total) * 100) : 0;
+
+                // Chuẩn bị Dữ liệu lưu
+                const resultData = {
+                    name: this.student.name,
+                    class: this.student.class,
+                    time: document.getElementById('timer').textContent,
+                    totalScore: totalScore,
+                    mcqScore: mcqScore,
+                    tfScore: tfScore,
+                    pNB: pNB, pTH: pTH, pVD: pVD,
+                    timestamp: new Date().toLocaleString()
+                };
+
+                this.localData.push(resultData);
+                localStorage.setItem('htmlQuizData', JSON.stringify(this.localData));
+                
+                // Thử gửi lên Google Sheets (Giả lập chạy ngầm)
+                this.sendToGoogleSheets(resultData);
+
+                this.displayResults(resultData, perfectQuestions);
+            },
+
+            // 3. HIỂN THỊ KẾT QUẢ VÀ NHẬN XÉT
+            displayResults: function(data, perfectQs) {
+                document.getElementById('res-name').textContent = data.name;
+                document.getElementById('res-class').textContent = data.class;
+                document.getElementById('res-time').textContent = data.time;
+                
+                document.getElementById('res-mcq-score').textContent = `${data.mcqScore} / 5.0`;
+                document.getElementById('res-tf-score').textContent = `${data.tfScore} / 5.0`;
+                document.getElementById('res-perfect-questions').textContent = perfectQs;
+
+                // Animate Circle
+                const circle = document.getElementById('score-circle');
+                const text = document.getElementById('score-text');
+                let targetDasharray = (data.totalScore / 10) * 100;
+                circle.setAttribute('stroke-dasharray', `${targetDasharray}, 100`);
+                text.textContent = data.totalScore;
+
+                // Rating
+                let rating = "";
+                if(data.totalScore >= 8) rating = "Giỏi";
+                else if(data.totalScore >= 6.5) rating = "Khá";
+                else if(data.totalScore >= 5) rating = "Trung bình";
+                else rating = "Cần cố gắng";
+                document.getElementById('res-rating').textContent = rating;
+
+                // Progress Bars
+                document.getElementById('prog-nb-bar').style.width = `${data.pNB}%`;
+                document.getElementById('prog-nb-text').textContent = `${data.pNB}%`;
+                document.getElementById('prog-th-bar').style.width = `${data.pTH}%`;
+                document.getElementById('prog-th-text').textContent = `${data.pTH}%`;
+                document.getElementById('prog-vd-bar').style.width = `${data.pVD}%`;
+                document.getElementById('prog-vd-text').textContent = `${data.pVD}%`;
+
+                // Auto Feedback Generation
+                let feedbackHtml = '';
+                
+                if(data.totalScore >= 8) {
+                    feedbackHtml += `<p class="text-green-700"><strong>Đánh giá chung:</strong> Em nắm rất vững kiến thức Bài 7: HTML và cấu trúc trang web. Chúc mừng em!</p>`;
+                } else if(data.totalScore >= 5) {
+                    feedbackHtml += `<p class="text-yellow-700"><strong>Đánh giá chung:</strong> Em đã nắm được bài nhưng cần chú ý một số chi tiết cấu trúc lệnh để tránh nhầm lẫn.</p>`;
+                } else {
+                    feedbackHtml += `<p class="text-red-600"><strong>Đánh giá chung:</strong> Điểm số chưa tốt. Em cần xem lại SGK Bài 7 ngay nhé.</p>`;
+                }
+
+                feedbackHtml += `<ul class="list-disc pl-5 mt-2 space-y-1">`;
+                
+                if(data.pNB < 100) {
+                    feedbackHtml += `<li><strong>Điểm yếu:</strong> Em còn nhầm lẫn một số khái niệm cơ bản về thẻ HTML (phần Nhận biết). Hãy ôn lại định nghĩa thẻ mở, thẻ đóng và các thẻ nền tảng như &lt;html&gt;, &lt;head&gt;, &lt;body&gt;.</li>`;
+                } else {
+                    feedbackHtml += `<li><strong>Điểm mạnh:</strong> Nhớ lý thuyết và nhận diện định dạng HTML rất tốt.</li>`;
+                }
+
+                if(data.pTH < 80) {
+                    feedbackHtml += `<li><strong>Cần cải thiện:</strong> Cần hiểu rõ hơn chức năng cụ thể của từng thẻ (như &lt;meta charset&gt;, &lt;title&gt;) và phân biệt được phần mềm soạn thảo với trình duyệt web.</li>`;
+                }
+
+                if(data.pVD < 70) {
+                    feedbackHtml += `<li><strong>Lời khuyên:</strong> Phần Vận dụng còn yếu. Em nên thực hành mở Notepad trên máy tính, gõ vài dòng lệnh HTML lồng nhau và lưu thành file .html để hiểu rõ quan hệ Cha - Con giữa các phần tử.</li>`;
+                }
+
+                feedbackHtml += `</ul>`;
+                document.getElementById('auto-feedback').innerHTML = feedbackHtml;
+
+                this.showScreen('result-screen');
+            },
+
+            // 4. XEM LẠI BÀI (REVIEW MODE)
+            showReview: function() {
+                this.isReviewed = true;
+                this.showScreen('quiz-screen');
+                
+                // Đổi nút nộp bài thành nút quay lại
+                const btnContainer = document.querySelector('.text-center.pb-8.mt-8');
+                btnContainer.innerHTML = `
+                    <button onclick="app.showScreen('result-screen')" class="bg-gray-500 hover:bg-gray-600 text-white font-bold py-3 px-8 rounded-lg shadow transition">
+                        <i class="fa-solid fa-arrow-left mr-2"></i> QUAY LẠI KẾT QUẢ
+                    </button>
+                `;
+
+                // Disable all inputs & mark MCQ
+                mcqData.forEach(q => {
+                    const block = document.getElementById(`mcq-block-${q.id}`);
+                    const userAns = this.answers.mcq[q.id];
+                    
+                    for (const key in q.options) {
+                        const input = document.getElementById(`mcq_${q.id}_${key}`);
+                        input.disabled = true;
+                        const label = input.nextElementSibling;
+                        
+                        // Mark correct answer
+                        if(key === q.correct) {
+                            label.classList.add('correct-answer-box');
+                            label.innerHTML += `<i class="fa-solid fa-check text-green-500 ml-auto"></i>`;
+                        }
+                        
+                        // Mark wrong user answer
+                        if(userAns === key && userAns !== q.correct) {
+                            label.classList.add('wrong-answer-box');
+                            label.innerHTML += `<i class="fa-solid fa-xmark text-red-500 ml-auto"></i>`;
+                        }
+                    }
+                    
+                    // Show explanation
+                    document.getElementById(`mcq-exp-${q.id}`).classList.remove('hidden');
+                });
+
+                // Mark T/F
+                tfData.forEach(q => {
+                    q.statements.forEach(stmt => {
+                        const rowName = `tf_${q.id}_${stmt.id}`;
+                        const userAns = this.answers.tf[q.id] ? this.answers.tf[q.id][stmt.id] : null;
+                        
+                        const inputs = document.getElementsByName(rowName);
+                        inputs.forEach(inp => inp.disabled = true);
+
+                        const tr = document.getElementById(`tr-${rowName}`);
+                        
+                        // Visual cues on the row
+                        if(userAns === stmt.correct) {
+                            tr.classList.add('bg-green-50');
+                        } else {
+                            tr.classList.add('bg-red-50');
+                        }
+
+                        // Show explanation
+                        document.getElementById(`tf-exp-${rowName}`).classList.remove('hidden');
+                    });
+                });
+            },
+
+            // 5. HIỂN THỊ DASHBOARD GIÁO VIÊN
+            showDashboard: function() {
+                const tbody = document.getElementById('dashboard-table-body');
+                tbody.innerHTML = '';
+
+                // Sắp xếp theo điểm giảm dần
+                const sortedData = [...this.localData].sort((a, b) => b.totalScore - a.totalScore);
+
+                sortedData.forEach((row, index) => {
+                    let tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-50 border-b";
+                    tr.innerHTML = `
+                        <td class="p-3 font-medium text-brandBlue">${row.name}</td>
+                        <td class="p-3">${row.class}</td>
+                        <td class="p-3 font-bold ${row.totalScore >= 8 ? 'text-green-600' : (row.totalScore < 5 ? 'text-red-500' : 'text-yellow-600')}">${row.totalScore}</td>
+                        <td class="p-3 text-sm text-gray-500">${row.timestamp.split(',')[1]}</td>
+                        <td class="p-3 action-cell"></td>
+                    `;
+                    
+                    let btn = document.createElement('button');
+                    btn.className = "text-blue-500 hover:text-blue-700 text-sm font-medium";
+                    btn.innerHTML = `<i class="fa-solid fa-eye"></i> Chi tiết`;
+                    btn.onclick = () => {
+                        const detailsMsg = `Học sinh: <strong>${row.name}</strong><br/>- Nhận biết: ${row.pNB}%<br/>- Thông hiểu: ${row.pTH}%<br/>- Vận dụng: ${row.pVD}%`;
+                        app.showModal('Chi tiết phân tích', detailsMsg, 'alert');
+                    };
+                    
+                    tr.querySelector('.action-cell').appendChild(btn);
+                    tbody.appendChild(tr);
+                });
+
+                this.showScreen('dashboard-screen');
+            },
+
+            // 6. GỬI DỮ LIỆU LÊN GOOGLE SHEETS
+            sendToGoogleSheets: function(data) {
+                // Đường link Web App thực tế của Google Apps Script
+                const GOOGLE_APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyoD4DUkFX97yB0JReptHB6ugHovI-i8yO80Fa-Dj0QOKlM7AP7G9cmAL2Ebc1onwlb/exec"; 
+                
+                // Sử dụng FormData chuẩn để Google Apps Script dễ dàng đọc tham số
+                const formData = new FormData();
+                formData.append('Họ Tên', data.name);
+                formData.append('Lớp', data.class);
+                formData.append('Tổng Điểm', data.totalScore);
+                formData.append('Thời Gian Nộp', data.timestamp);
+
+                fetch(GOOGLE_APP_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Dùng no-cors để gửi mượt mà không bị trình duyệt chặn
+                    body: formData
+                })
+                .then(response => console.log('Đã gửi yêu cầu lưu dữ liệu lên Sheets!'))
+                .catch(error => console.error('Lỗi khi gửi dữ liệu:', error));
+            }
+        };
+
+        // Initialize App on load
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
